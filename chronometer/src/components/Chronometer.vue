@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onBeforeUnmount, ref } from "vue";
-import { Play, Pause, Flag, RotateCcw, } from "lucide-vue-next";
-
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { Play, Pause, Flag, RotateCcw } from "lucide-vue-next";
+import { formatLapTime } from "../utils/Chronometer";
+import { addLap } from "../composables/timer";
 const time = ref(0);
 const isRunning = ref(false);
 const intervalId = ref(null);
@@ -11,19 +12,41 @@ const laps = ref([]);
 
 let previousLapTime = 0;
 let startedAt = 0;
-
-function addLap() {
-  if(!isRunning.value){
-    return
+function handleKeyDown(event) {
+  if (event.repeat) {
+    return;
   }
-  const lapTime = time.value - previousLapTime;
-  const objectLap = {
-    lapGrade: laps.value.length + 1,
-    lapTime: lapTime,
-    totalTime: time.value,
-  };
-  laps.value.push(objectLap);
-  previousLapTime = time.value;
+  if (event.code === "Space") {
+    console.log("KEY EVENT HANDLED");
+    event.preventDefault();
+    if (isRunning.value) {
+      pauseTimer();
+    } else {
+      startTimer();
+    }
+  }
+  if(event.code==="KeyL") {
+    event.preventDefault();
+    if (isRunning.value) {
+      add();
+    }
+  }
+  if(event.code==="KeyR") {
+    event.preventDefault();
+    if (isRunning.value) {
+      resetTimer();
+    }
+  }
+}
+function add() {
+  if (!isRunning.value) {
+    return;
+  }
+
+  {
+    (laps, previousLapTime);
+  }
+  addLap(time.value, previousLapTime, laps.value);
 }
 function startTimer() {
   if (isRunning.value) {
@@ -31,17 +54,17 @@ function startTimer() {
   }
   isRunning.value = true;
   //Permet de reprendre là où était réellement après une pause
-  startedAt = performance.now() - time.value
+  startedAt = performance.now() - time.value;
   intervalId.value = setInterval(() => {
     time.value = performance.now() - startedAt;
   }, 10);
 }
 function pauseTimer() {
-  if(!isRunning.value){
-    return
+  if (!isRunning.value) {
+    return;
   }
   clearInterval(intervalId.value);
-  intervalId.value=null
+  intervalId.value = null;
   isRunning.value = false;
 }
 function resetTimer() {
@@ -49,15 +72,6 @@ function resetTimer() {
   laps.value = [];
   pauseTimer();
   previousLapTime = 0;
-}
-function formatLapTime(lapTime) {
-  let stringTime = "";
-  const seconde = Math.floor((lapTime / 1000) % 60);
-  const minutes = Math.floor((lapTime / 60000) % 60);
-  const hours = Math.floor((lapTime / 3600000) % 60);
-  const ms = Math.floor((lapTime % 1000) / 10);
-  stringTime = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconde).padStart(2, "0")}.${String(ms).padStart(2, "0")}`;
-  return stringTime;
 }
 const ms = computed(() => {
   return Math.floor((time.value % 1000) / 10);
@@ -71,9 +85,13 @@ const minutes = computed(() => {
 const hours = computed(() => {
   return Math.floor((time.value / 3600000) % 60);
 });
-onBeforeUnmount(()=>{
-  clearInterval(intervalId.value)
-})
+onMounted(() => {
+  window.addEventListener("keydown", handleKeyDown);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", handleKeyDown);
+  clearInterval(intervalId.value);
+});
 </script>
 <template>
   <div
@@ -126,7 +144,7 @@ onBeforeUnmount(()=>{
       </button>
 
       <button
-        @click="addLap"
+        @click="add"
         :disabled="!isRunning"
         class="flex flex-col items-center gap-2 p-3 rounded-xl cursor-pointer bg-[#af7748] text-[#FCF5EB] hover:bg-[#d18954] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
       >
@@ -168,9 +186,13 @@ onBeforeUnmount(()=>{
       </div>
 
       <!-- TABLEAU -->
-      <div class="max-h-65 overflow-y-auto scroll-smooth scrollbar-thin scrollbar-thumb-[#D8BD9E]">
+      <div
+        class="max-h-65 overflow-y-auto scroll-smooth scrollbar-thin scrollbar-thumb-[#D8BD9E]"
+      >
         <table class="w-full text-sm text-left">
-          <thead class="sticky top-0 z-20 bg-[#FCF5EB] text-gray-400 text-[11px] uppercase tracking-wider">
+          <thead
+            class="sticky top-0 z-20 bg-[#FCF5EB] text-gray-400 text-[11px] uppercase tracking-wider"
+          >
             <tr>
               <th class="px-4 py-3 font-medium">
                 {{ laps.length == 1 ? "TOUR" : "TOURS" }}
@@ -187,22 +209,19 @@ onBeforeUnmount(()=>{
             >
               <td class="px-4 py-3">
                 <span
-                  class="w-7 h-7 inline-flex items-center justify-center 
-                  rounded-lg text-[#AF7748] group-hover/ligne:text-[#FCF5EB] text-xs font-bold"
+                  class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#AF7748] group-hover/ligne:text-[#FCF5EB] text-xs font-bold"
                 >
                   {{ lap.lapGrade }}
                 </span>
               </td>
 
               <td
-                class="px-4 py-3 text-center font-mono font-semibold text-[#AF7748]
-                 group-hover/ligne:text-[#FCF5EB] tabular-nums"
+                class="px-4 py-3 text-center font-mono font-semibold text-[#AF7748] group-hover/ligne:text-[#FCF5EB] tabular-nums"
               >
                 {{ formatLapTime(lap.lapTime) }}
               </td>
               <td
-                class="px-4 py-3 text-right font-mono text-[#AF7748] 
-                group-hover/ligne:text-[#FCF5EB] tabular-nums"
+                class="px-4 py-3 text-right font-mono text-[#AF7748] group-hover/ligne:text-[#FCF5EB] tabular-nums"
               >
                 {{ formatLapTime(lap.totalTime) }}
               </td>
