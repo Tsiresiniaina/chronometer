@@ -23,7 +23,7 @@ const props = defineProps({
         <p class="text-start text-gray-500 text-xs tracking-[0.2em] mb-4">
           MEILLEUR TEMPS :
         </p>
-        <p class="text-start text-xs mb-4 font-mono font-bold sm:text-md text-[#1D1814]">
+        <p class="text-start text-xs mb-4 font-mono font-bold sm:text-md text-[#AF7748]">
           {{bestLap ? bestLap : '-- : -- : --'}}
         </p>
       </div>
@@ -31,7 +31,7 @@ const props = defineProps({
         <p class="text-start text-gray-500 text-xs tracking-[0.2em] mb-4">
           TOUR LE PLUS LONG :
         </p>
-        <p class="text-start text-xs mb-4 font-mono font-bold sm:text-md text-[#1D1814]">
+        <p class="text-start text-xs mb-4 font-mono font-bold sm:text-md text-[#AF7748]">
           {{wrostLap ? wrostLap : '-- : -- : --'}}
         </p>
       </div>
@@ -39,7 +39,7 @@ const props = defineProps({
         <p class="text-start text-gray-500 text-xs tracking-[0.2em] mb-4">
           TEMPS MOYEN :
         </p>
-        <p class="text-start text-xs mb-4 font-mono font-bold sm:text-md text-[#1D1814]">
+        <p class="text-start text-xs mb-4 font-mono font-bold sm:text-md text-[#AF7748]">
          {{averageLapTime ? averageLapTime : '-- : -- : --'}}
         </p>
       </div>

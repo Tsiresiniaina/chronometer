@@ -119,7 +119,8 @@ onBeforeUnmount(() => {
       </p>
 
       <div
-        class="flex items-center justify-center font-mono font-bold text-3xl sm:text-5xl text-[#1D1814] tracking-tight tabular-nums whitespace-nowrap"
+        class="flex items-center justify-center font-mono font-bold text-3xl sm:text-5xl
+         text-[#1D1814] tracking-tight tabular-nums whitespace-nowrap"
       >
         <span>{{ String(hours).padStart(2, "0") }}</span>
         <span class="text-gray-300 mx-1">:</span>
@@ -139,7 +140,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- COMMANDES -->
-    <div class="grid grid-cols-4 gap-3">
+    <div class="grid sm:grid-cols-4 gap-3 grid-cols-2">
       <button
         @click="startTimer"
         :disabled="isRunning"
