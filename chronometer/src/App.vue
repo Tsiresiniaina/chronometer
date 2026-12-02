@@ -12,7 +12,7 @@ function handleLapChange(_bestLap,_worstLap,_averageLap){
 }
 </script>
 <template>
-  <div class="min-w-screen min-h-screen bg-[#FBF6F2] flex flex-row gap-3 items-center">
+  <div class="min-w-screen min-h-screen bg-[#FBF6F2] flex flex-row max-md:flex-col gap-3 items-center">
     <Chronometer @lap-changed="handleLapChange"/>
     <LapSummary :best-lap="bestLap" :wrost-lap="worstLap" :average-lap-time="averageLap"/>
   </div>

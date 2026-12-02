@@ -110,7 +110,7 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <div
-    class="w-full max-w-xl mx-auto bg-[#F4ECD7] rounded-2xl p-5 sm:p-6 shadow-2xl border border-white/10 flex flex-col gap-6"
+    class="w-full max-w-xl mx-auto bg-[#F4ECD7] rounded-2xl p-5 sm:p-6 max-md:w-full shadow-2xl border border-white/10 flex flex-col gap-6"
   >
     <!-- AFFICHAGE DU TEMPS -->
     <div class="bg-[#FCF5EB] rounded-2xl p-5 sm:p-7 border border-white/5">
