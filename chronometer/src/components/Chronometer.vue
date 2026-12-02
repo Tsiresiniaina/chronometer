@@ -10,12 +10,20 @@ const intervalId = ref(null);
 // GESTION DES TOURS
 const laps = ref([]);
 //RECAPITULATION DES TOURS
+const bestLap = ref(null)
+const worstLap = ref(null)
+const averageLap = ref(null)
 watch(laps.value, () => {
   if (laps.value.length === 0) {
     return;
   }
-  const bestLap = Math.min(...laps.value.map((lap) => lap.lapTime));
-  emit("lapChanged", formatLapTime(bestLap));
+  bestLap.value = Math.min(...laps.value.map((lap) => lap.lapTime));
+  worstLap.value = Math.max(...laps.value.map((lap) => lap.lapTime));
+  const totalLapTime = laps.value.reduce((total, lap) => {
+    return total + lap.lapTime;
+  }, 0);
+  averageLap.value = totalLapTime / laps.value.length
+  emit("lapChanged", formatLapTime(bestLap.value),formatLapTime(worstLap.value),formatLapTime(averageLap.value));
 });
 let previousLapTime = 0;
 let startedAt = 0;
