@@ -1,15 +1,22 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { Play, Pause, Flag, RotateCcw } from "lucide-vue-next";
 import { formatLapTime } from "../utils/Chronometer";
-import { addLap } from "../composables/timer";
+const emit = defineEmits(["lapChanged"]);
 const time = ref(0);
 const isRunning = ref(false);
 const intervalId = ref(null);
 
 // GESTION DES TOURS
 const laps = ref([]);
-
+//RECAPITULATION DES TOURS
+watch(laps.value, () => {
+  if (laps.value.length === 0) {
+    return;
+  }
+  const bestLap = Math.min(...laps.value.map((lap) => lap.lapTime));
+  emit("lapChanged", formatLapTime(bestLap));
+});
 let previousLapTime = 0;
 let startedAt = 0;
 function handleKeyDown(event) {
@@ -25,28 +32,28 @@ function handleKeyDown(event) {
       startTimer();
     }
   }
-  if(event.code==="KeyL") {
+  if (event.code === "KeyL") {
     event.preventDefault();
     if (isRunning.value) {
-      add();
+      addLap();
     }
   }
-  if(event.code==="KeyR") {
+  if (event.code === "KeyR") {
     event.preventDefault();
     if (isRunning.value) {
       resetTimer();
     }
   }
 }
-function add() {
-  if (!isRunning.value) {
-    return;
-  }
-
-  {
-    (laps, previousLapTime);
-  }
-  addLap(time.value, previousLapTime, laps.value);
+function addLap() {
+  const lapTime = time.value - previousLapTime;
+  const objectLap = {
+    lapGrade: laps.value.length + 1,
+    lapTime: lapTime,
+    totalTime: time.value,
+  };
+  laps.value.push(objectLap);
+  previousLapTime = time.value;
 }
 function startTimer() {
   if (isRunning.value) {
@@ -144,7 +151,7 @@ onBeforeUnmount(() => {
       </button>
 
       <button
-        @click="add"
+        @click="addLap"
         :disabled="!isRunning"
         class="flex flex-col items-center gap-2 p-3 rounded-xl cursor-pointer bg-[#af7748] text-[#FCF5EB] hover:bg-[#d18954] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
       >
