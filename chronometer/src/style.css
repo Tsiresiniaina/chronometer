@@ -2,6 +2,23 @@
 :root{
   --background : #FBF6F2
 }
+@theme{
+  --color-app-background : #FBF6F2;
+  --color-card-background : #F4ECD7;
+  --color-section-background : #FCF5EB;
+  --color-badge-background : #F0E6DD;
+  
+  --color-primary: #AF7748;
+  --color-primary-hover: #D18954;
+
+  --color-surface: #FCF5EB;
+  --color-surface-muted: #F0E6DD;
+
+  --color-text-primary: #1D1814;
+  --color-text-muted: #6B7280;
+  --color-text-black: #1D1814;
+
+}
 /* body{
   background-color: aquamarine;
   margin: 0;
