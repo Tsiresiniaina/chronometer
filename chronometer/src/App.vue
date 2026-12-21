@@ -2,9 +2,9 @@
 import Chronometer from "./components/Chronometer.vue";
 import LapSummary from "./components/LapSummary.vue";
 import { ref } from "vue";
-const bestLap = ref(null);
-const worstLap = ref(null);
-const averageLap = ref(null);
+const bestLap = ref("");
+const worstLap = ref("");
+const averageLap = ref("");
 function handleLapChange(_bestLap, _worstLap, _averageLap) {
   bestLap.value = _bestLap;
   worstLap.value = _worstLap;

@@ -3,16 +3,18 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { Play, Pause, Flag, RotateCcw } from "lucide-vue-next";
 import { formatLapTime } from "../utils/Chronometer";
 const emit = defineEmits(["lapChanged", "resetTimer"]);
+import Command from "./Command.vue";
 const time = ref(0);
 const isRunning = ref(false);
 const intervalId = ref(null);
-
+//LOCAL STORAGE
+const LAP_STORAGE_KEY = "chronometer-lap";
 // GESTION DES TOURS
 const laps = ref([]);
 //RECAPITULATION DES TOURS
-const bestLap = ref(null)
-const worstLap = ref(null)
-const averageLap = ref(null)
+const bestLap = ref(null);
+const worstLap = ref(null);
+const averageLap = ref(null);
 watch(laps.value, () => {
   if (laps.value.length === 0) {
     return;
@@ -22,8 +24,13 @@ watch(laps.value, () => {
   const totalLapTime = laps.value.reduce((total, lap) => {
     return total + lap.lapTime;
   }, 0);
-  averageLap.value = totalLapTime / laps.value.length
-  emit("lapChanged", formatLapTime(bestLap.value),formatLapTime(worstLap.value),formatLapTime(averageLap.value));
+  averageLap.value = totalLapTime / laps.value.length;
+  emit(
+    "lapChanged",
+    formatLapTime(bestLap.value),
+    formatLapTime(worstLap.value),
+    formatLapTime(averageLap.value),
+  );
 });
 let previousLapTime = 0;
 let startedAt = 0;
@@ -48,7 +55,7 @@ function handleKeyDown(event) {
   }
   if (event.code === "KeyR") {
     event.preventDefault();
-    if (isRunning.value) {
+    if (!isRunning.value) {
       resetTimer();
     }
   }
@@ -87,7 +94,7 @@ function resetTimer() {
   laps.value = [];
   pauseTimer();
   previousLapTime = 0;
-  emit('resetTimer')
+  emit("resetTimer");
 }
 const ms = computed(() => {
   return Math.floor((time.value % 1000) / 10);
@@ -103,6 +110,10 @@ const hours = computed(() => {
 });
 onMounted(() => {
   window.addEventListener("keydown", handleKeyDown);
+  const savedLaps = localStorage.getItem(LAP_STORAGE_KEY);
+  if (savedLaps) {
+    laps.value = JSON.parse(savedLaps);
+  }
 });
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", handleKeyDown);
@@ -111,18 +122,17 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <div
-    class="w-full max-w-xl bg-card-background rounded-2xl p-5 
-    sm:p-6 max-md:w-full shadow-2xl 
-    border border-white/10 flex flex-col gap-6"
+    class="w-full max-w-xl bg-card-background rounded-2xl p-5 sm:p-6 max-md:w-full shadow-2xl border border-white/10 flex flex-col gap-6"
   >
     <!-- AFFICHAGE DU TEMPS -->
-    <div class="bg-section-background rounded-2xl p-5 sm:p-7 border border-white/5">
+    <div
+      class="bg-section-background rounded-2xl p-5 sm:p-7 border border-white/5"
+    >
       <p class="text-center text- text-xs tracking-[0.2em] mb-4">
         TEMPS ÉCOULÉ
       </p>
       <div
-        class="flex items-center justify-center font-mono font-bold text-3xl md:text-5xl
-         text-text-black tracking-tight tabular-nums whitespace-nowrap"
+        class="flex items-center justify-center font-mono font-bold text-3xl md:text-5xl text-text-black tracking-tight tabular-nums whitespace-nowrap"
       >
         <span>{{ String(hours).padStart(2, "0") }}</span>
         <span class="text-text-muted mx-1">:</span>
@@ -142,7 +152,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- COMMANDES -->
-    <div class="grid sm:grid-cols-4 gap-3 grid-cols-2">
+    <!-- <div class="grid sm:grid-cols-4 gap-3 grid-cols-2">
       <button
         @click="startTimer"
         :disabled="isRunning"
@@ -184,8 +194,14 @@ onBeforeUnmount(() => {
         <RotateCcw :size="22" />
         <span class="text-xs font-medium">Reset</span>
       </button>
-    </div>
-
+    </div> -->
+    <Command
+      :is-running="isRunning"
+      @start="startTimer"
+      @add="addLap"
+      @pause="pauseTimer"
+      @reset="resetTimer"
+    />
     <!-- LISTE DES TOURS -->
     <div
       v-if="laps.length"
@@ -234,22 +250,19 @@ onBeforeUnmount(() => {
             >
               <td class="px-4 py-3">
                 <span
-                  class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-primary
-                   group-hover/ligne:text-app-background text-xs "
+                  class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-primary group-hover/ligne:text-app-background text-xs"
                 >
                   {{ lap.lapGrade }}
                 </span>
               </td>
 
               <td
-                class="px-4 py-3 text-center font-mono  text-primary
-                   group-hover/ligne:text-app-background tabular-nums"
+                class="px-4 py-3 text-center font-mono text-primary group-hover/ligne:text-app-background tabular-nums"
               >
                 {{ formatLapTime(lap.lapTime) }}
               </td>
               <td
-                class="px-4 py-3 text-right font-mono  text-primary
-                   group-hover/ligne:text-app-background tabular-nums"
+                class="px-4 py-3 text-right font-mono text-primary group-hover/ligne:text-app-background tabular-nums"
               >
                 {{ formatLapTime(lap.totalTime) }}
               </td>
