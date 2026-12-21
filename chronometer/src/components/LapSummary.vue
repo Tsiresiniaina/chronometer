@@ -24,7 +24,7 @@ const props = defineProps({
         <p class="text-start text-gray-500 text-xs tracking-[0.2em] mb-4">
           MEILLEUR TEMPS :
         </p>
-        <p class="text-start text-xs mb-4 font-mono font-bold sm:text-md text-[#AF7748]">
+        <p class="text-start text-xs mb-4 font-mono font-bold sm:text-md text-primary">
           {{bestLap ? bestLap : '-- : -- : --'}}
         </p>
       </div>
